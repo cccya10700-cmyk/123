@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ibon仿真系統</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", sans-serif;
+    background: #d8dfd0;
+    color: #333;
+}
+
+.page {
+    display: none;
+    min-height: 100vh;
+    padding-bottom: 90px;
+}
+
+.page.active {
+    display: block;
+}
+
+input, select {
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid #bbb;
+    padding: 10px;
+    font-size: 1em;
+}
+
+button {
+    padding: 12px 16px;
+    margin: 6px;
+    font-size: 1em;
+    border: none;
+    border-radius: 10px;
+    background: #ff7043;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.92;
+}
+
+.topbar {
+    background: #5e6f49;
+    color: white;
+    padding: 12px;
+    text-align: center;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.section {
+    padding: 20px;
+    text-align: center;
+}
+
+.menu-btn {
+    width: min(82%, 430px);
+    display: block;
+    margin: 12px auto;
+}
+
+/* ===== 固定下方導覽 ===== */
+.nav {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.96);
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+    z-index: 50;
+}
+
+.nav button {
+    margin: 0;
+}
+
+/* =========================
+   ibon 首頁
+========================= */
+#home {
+    background: #d8dfd0;
+    padding-bottom: 20px;
+}
+
+.ibon-topbar {
+    background: #5e6f49;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+}
+
+.top-left-tools,
+.top-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.tool-pill {
+    background: linear-gradient(#f5f5f1, #d9d8d0);
+    border-radius: 20px;
+    min-width: 150px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    color: #4a4a4a;
+    font-size: 15px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+}
+
+.tool-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #3f9a4b;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.ibon-main {
+    display: flex;
+    gap: 16px;
+    padding: 14px 18px 18px;
+    align-items: flex-start;
+}
+
+.ibon-left {
+    flex: 1;
+    max-width: 980px;
+}
+
+.ibon-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.ibon-card {
+    background: #e8e0d7;
+    border: 1px solid #a8a095;
+    border-radius: 7px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.7) inset;
+    cursor: pointer;
+    transition: 0.18s ease;
+    min-height: 210px;
+}
+
+.ibon-card:hover {
+    transform: translateY(-2px);
+}
+
+.card-header {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    min-height: 58px;
+}
+
+.card-title {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.card-icon {
+    width: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.card-body {
+    background: #f4eee8;
+    min-height: 86px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #444;
+    text-align: left;
+}
+
+.card-footer {
+    display: grid;
+    border-top: 1px solid #b8aea2;
+}
+
+.card-footer.two-btn {
+    grid-template-columns: 1fr 1fr;
+}
+
+.card-footer.one-btn {
+    grid-template-columns: 1fr;
+}
+
+.card-footer button {
+    margin: 0;
+    border-radius: 0;
+    background: #e8ddd2;
+    color: #85776a;
+    border-right: 1px solid #b8aea2;
+    font-size: 15px;
+    padding: 12px 8px;
+    font-weight: 500;
+}
+
+.card-footer button:last-child {
+    border-right: none;
+}
+
+.card-footer button:hover {
+    background: #ddd0c3;
+}
+
+.theme-blue .card-title { color: #7ca0a9; }
+.theme-blue .card-icon { background: #6e98a5; }
+
+.theme-red .card-title { color: #d55454; }
+.theme-red .card-icon { background: #cc4d4d; }
+
+.theme-pink .card-title { color: #d16f8d; }
+.theme-pink .card-icon { background: #d67897; }
+
+.theme-blue2 .card-title { color: #6783a0; }
+.theme-blue2 .card-icon { background: #6f8cab; }
+
+.theme-green .card-title { color: #9cad35; }
+.theme-green .card-icon { background: #9ab63a; }
+
+.theme-orange .card-title { color: #c98739; }
+.theme-orange .card-icon { background: #c9832f; }
+
+.ibon-right {
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-self: stretch;
+}
+
+.ad-login {
+    background: linear-gradient(#656565, #3d3d3d);
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    padding: 14px 10px;
+    border-radius: 6px;
+    font-size: 18px;
+}
+
+.ad-box {
+    min-height: 78px;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    line-height: 1.35;
+    font-size: 18px;
+}
+
+.ad1 { background: linear-gradient(135deg, #f5fff0, #99d961); color: #c50000; }
+.ad2 { background: linear-gradient(135deg, #fff25d, #ff8b2e); color: #d30000; }
+.ad3 { background: linear-gradient(135deg, #f5d8b0, #b9805c); color: #4a2c16; }
+.ad4 { background: linear-gradient(135deg, #ffda8a, #f06a00); color: #fff; font-size: 28px; }
+
+.ad-footer {
+    margin-top: auto;
+    background: linear-gradient(#696969, #3d3d3d);
+    color: white;
+    text-align: center;
+    padding: 14px 10px;
+    border-radius: 6px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* ===== 共用元件 ===== */
+.info-box {
+    background: white;
+    padding: 18px;
+    margin: 15px auto;
+    max-width: 560px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.selected {
+    background: #4caf50 !important;
+    color: white !important;
+}
+
+.pay-selected {
+    background: #2196f3 !important;
+    color: white !important;
+}
+
+.box {
+    background: rgba(255,255,255,0.82);
+    padding: 16px;
+    margin: 15px auto;
+    border-radius: 14px;
+    max-width: 760px;
+}
+
+.time-group {
+    margin: 20px auto;
+    max-width: 900px;
+}
+
+.time-group button {
+    min-width: 88px;
+}
+
+#life {
+    background: linear-gradient(135deg, #ffecd2, #fcb69f);
+}
+
+#print {
+    background: #c8d4bc;
+}
+
+#ticket {
+    background: linear-gradient(135deg, #ffe29f, #ffa99f);
+}
+
+/* ===== 電話輸入機台風格 ===== */
+.phone-panel {
+    max-width: 460px;
+    margin: 18px auto 22px;
+    background: linear-gradient(180deg, #f7f7f7, #e8e8e8);
+    border: 2px solid #b9b9b9;
+    border-radius: 14px;
+    padding: 18px 18px 20px;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.75), 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.phone-label {
+    text-align: left;
+    font-size: 1em;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.phone-display {
+    width: 100%;
+    min-height: 68px;
+    background: #eef7ea;
+    border: 2px solid #98b98c;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 16px;
+    font-size: 2em;
+    letter-spacing: 6px;
+    color: #1f3b1f;
+    font-weight: bold;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.machine-keypad {
+    max-width: 460px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.machine-keypad button {
+    margin: 0;
+    border-radius: 16px;
+    min-height: 82px;
+    font-weight: bold;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.18);
+}
+
+.num-btn {
+    background: linear-gradient(180deg, #ffffff, #e9e9e9);
+    color: #333;
+    font-size: 2em;
+    border: 2px solid #cfcfcf;
+}
+
+.num-btn:hover {
+    background: linear-gradient(180deg, #fdfdfd, #dddddd);
+}
+
+.func-btn {
+    font-size: 1.2em;
+    color: white;
+}
+
+.clear-btn {
+    background: linear-gradient(180deg, #ff8a65, #f4511e);
+}
+
+.back-btn {
+    background: linear-gradient(180deg, #64b5f6, #1e88e5);
+}
+
+.zero-btn {
+    font-size: 2.1em;
+}
+
+.phone-tip {
+    max-width: 460px;
+    margin: 0 auto 14px;
+    color: #666;
+    font-size: 0.95em;
+}
+
+/* ================= 列印流程風格 ================= */
+.print-green-top {
+    background: #9ab61f;
+    color: white;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-size: 1.1em;
+}
+
+.print-top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.print-call {
+    background: rgba(255,255,255,0.9);
+    color: #666;
+    border-radius: 18px;
+    padding: 6px 14px;
+    text-align: center;
+    line-height: 1.1;
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+.home-square {
+    width: 52px;
+    height: 52px;
+    border-radius: 0;
+    margin: 0;
+    background: rgba(0,0,0,0.18);
+    font-size: 1.6em;
+    padding: 0;
+}
+
+.print-shell,
+.flow-content {
+    background: #c8d4bc;
+    min-height: calc(100vh - 58px);
+    padding: 28px 32px 90px;
+}
+
+.print-menu-wrap {
+    display: grid;
+    grid-template-columns: 1.2fr 300px;
+    gap: 22px;
+    align-items: start;
+}
+
+.print-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.print-menu-tile {
+    background: #ececec;
+    color: #333;
+    min-height: 86px;
+    border-radius: 4px;
+    border: 1px solid #c8c8c8;
+    text-align: left;
+    font-weight: bold;
+    padding: 14px 12px;
+}
+
+.print-menu-tile.active-red {
+    outline: 3px solid red;
+    outline-offset: -3px;
+}
+
+.print-ad-panel {
+    min-height: 380px;
+}
+
+.fake-poster {
+    background: linear-gradient(180deg, #dff1ff, #76b6ea);
+    border: 6px solid #7ed0f0;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ff3f7f;
+    text-align: center;
+    font-weight: bold;
+}
+
+.poster-title {
+    font-size: 2em;
+    color: #222;
+}
+
+.poster-sub {
+    font-size: 2.2em;
+    margin-top: 10px;
+}
+
+.poster-phone {
+    font-size: 5em;
+    margin: 16px 0;
+}
+
+.poster-bottom {
+    font-size: 1.1em;
+    color: white;
+}
+
+.print-bottom-line {
+    border-top: 2px solid rgba(80, 80, 80, 0.35);
+    margin-top: 30px;
+}
+
+.flow-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.flow-head-row h1,
+.scan-wait-title {
+    margin: 0;
+    font-size: 2.2em;
+    color: #4f5948;
+}
+
+.progress-mini {
+    width: 220px;
+    height: 12px;
+    background: #dce7ce;
+    border: 2px solid #60724c;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-mini span {
+    display: block;
+    height: 100%;
+    background: #7db53c;
+}
+
+.flow-btn-row {
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.flow-btn-row.center-only {
+    justify-content: center;
+}
+
+.flow-btn-row.top-entry-btns {
+    justify-content: center;
+    margin-bottom: 26px;
+}
+
+.flow-btn-row.bottom-fixed {
+    margin-top: 28px;
+}
+
+.flow-btn-row.three-btns {
+    justify-content: space-between;
+}
+
+.flow-big-light,
+.flow-big-green {
+    width: 260px;
+    min-height: 56px;
+    border-radius: 6px;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.flow-big-light {
+    background: #e9e9e9;
+    color: #666;
+}
+
+.flow-big-green {
+    background: #3f9469;
+    color: white;
+}
+
+.flow-arrow-btn {
+    min-width: 140px;
+    min-height: 48px;
+    border-radius: 0;
+    background: linear-gradient(180deg, #7886a2, #59667f);
+    color: white;
+    position: relative;
+    font-weight: bold;
+}
+
+.flow-arrow-btn.left {
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+}
+
+.flow-arrow-btn.right,
+.confirm-red-btn {
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+}
+
+.confirm-red-btn {
+    min-width: 140px;
+    min-height: 48px;
+    border-radius: 0;
+    background: linear-gradient(180deg, #c96f72, #aa535c);
+    color: white;
+    font-weight: bold;
+}
+
+.mid-action-btn {
+    min-width: 160px;
+    min-height: 48px;
+    background: linear-gradient(180deg, #7886a2, #59667f);
+    color: white;
+    font-weight: bold;
+}
+
+.machine-demo-box,
+.scan-demo-machine {
+    background: linear-gradient(135deg, #8f9488, #cfd4cb);
+    height: 420px;
+    border: 1px solid #9aa090;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: white;
+    font-size: 1.8em;
+}
+
+.realistic-scan {
+    background: linear-gradient(135deg, #8f9488, #cfd4cb);
+    min-height: 460px;
+    font-size: 1.4em;
+}
+
+.scan-red-circle {
+    width: 90px;
+    height: 90px;
+    border: 4px solid red;
+    border-radius: 50%;
+    position: absolute;
+    right: 190px;
+    top: 180px;
+}
+
+.scan-machine-text {
+    position: absolute;
+    right: 70px;
+    top: 190px;
+    color: white;
+    font-size: 1.2em;
+}
+
+.scan-zone-wrap {
+    margin: 36px auto 0;
+    max-width: 620px;
+}
+
+.scan-zone-card {
+    height: 360px;
+    background: radial-gradient(circle, #305d14, #111);
+    position: relative;
+    border: 6px solid rgba(255,255,255,0.25);
+}
+
+.scan-zone-text {
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #111;
+    font-size: 2.1em;
+    font-weight: bold;
+    background: #54a11e;
+    padding: 20px 40px;
+}
+
+.scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52%;
+    height: 4px;
+    background: red;
+}
+
+.service-card-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.service-card {
+    min-width: 160px;
+    min-height: 120px;
+    background: #ececec;
+    color: #333;
+    border: 1px solid #c7c7c7;
+    border-radius: 4px;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.service-card.selected {
+    outline: 3px solid red;
+    outline-offset: -3px;
+}
+
+.paper-layout-wrap {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 26px;
+}
+
+.paper-preview-panel {
+    background: rgba(255,255,255,0.25);
+    padding: 14px;
+}
+
+.preview-title {
+    background: #4d5a47;
+    color: white;
+    text-align: center;
+    padding: 6px;
+    font-weight: bold;
+}
+
+.preview-paper {
+    background: #7c806f;
+    min-height: 450px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.penguin-demo {
+    width: 78%;
+    height: 360px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    text-align: center;
+    color: #666;
+    line-height: 1.4;
+}
+
+.paper-setting-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.option-group,
+.setting-box {
+    background: rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.option-label,
+.setting-label {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+.option-box-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.option-box-grid.two {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.option-box-grid.three {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.option-btn {
+    background: #f0f0eb;
+    color: #444;
+    min-height: 56px;
+    border: 1px solid #d0d0c8;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.option-btn.selected {
+    background: #2f86c9 !important;
+    color: white !important;
+}
+
+.setting-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.copies-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 2em;
+    font-weight: bold;
+}
+
+.circle-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #5f6a7c;
+    padding: 0;
+    font-size: 1.2em;
+}
+
+.confirm-table-wrap {
+    display: grid;
+    grid-template-columns: 1.2fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+.confirm-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.78);
+}
+
+.confirm-table th,
+.confirm-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #9fa39a;
+    text-align: left;
+}
+
+.confirm-table th {
+    width: 180px;
+    background: #8a8a8a;
+    color: white;
+}
+
+.price-summary {
+    text-align: right;
+    font-size: 1.2em;
+    color: #444;
+    line-height: 2;
+}
+
+.total-price {
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #cc3d3d;
+    margin-top: 10px;
+}
+
+.notice-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notice-dialog {
+    width: min(90%, 520px);
+    background: #f0f0f0;
+    border-radius: 8px;
+    padding: 26px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.notice-title {
+    font-size: 1.6em;
+    font-weight: bold;
+    margin-bottom: 16px;
+    color: #555;
+}
+
+.notice-text {
+    color: #444;
+    line-height: 1.8;
+    margin-bottom: 24px;
+}
+
+.notice-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.final-print-board {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 26px;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.final-left-device {
+    min-height: 260px;
+    background: linear-gradient(180deg, #f5f5f5, #cfd2d5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4em;
+}
+
+.final-right-ad {
+    min-height: 180px;
+    background: linear-gradient(180deg, #dff1ff, #76b6ea);
+    border: 6px solid #7ed0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.final-note {
+    margin-top: 24px;
+    font-size: 1.2em;
+    line-height: 1.9;
+    color: #4d5646;
+}
+
+.manual-code-wrap {
+    margin: 28px auto 26px;
+    max-width: 520px;
+}
+
+.manual-code-box {
+    background: rgba(255,255,255,0.72);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.manual-code-title {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.manual-code-display {
+    min-height: 64px;
+    background: #eef7ea;
+    border: 2px solid #98b98c;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 2em;
+    letter-spacing: 6px;
+    font-weight: bold;
+    color: #1f3b1f;
+    margin-bottom: 16px;
+}
+
+.manual-code-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.manual-code-keypad button {
+    min-height: 62px;
+    background: #f2f2f2;
+    color: #333;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ===== ibon UX：列印入口頁 ===== */
+.entry-clean {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.entry-center-wrap {
+    max-width: 980px;
+    margin: 40px auto 0;
+    text-align: center;
+}
+
+.entry-title {
+    font-size: 2.1em;
+    color: #4f5948;
+    font-weight: bold;
+    margin-bottom: 34px;
+}
+
+.entry-main-actions {
+    display: flex;
+    justify-content: center;
+    gap: 36px;
+    margin-bottom: 20px;
+}
+
+.entry-btn {
+    width: 320px;
+    min-height: 78px;
+    font-size: 2em;
+    border-radius: 8px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+}
+
+.entry-hint {
+    font-size: 1.05em;
+    color: #66705f;
+    margin-top: 12px;
+}
+
+.entry-bottom-nav {
+    margin-top: 60px;
+}
+
+/* ===== 紙張頁右下角按鈕 ===== */
+.page:not(#printDoc5) .next-bottom-right {
+    display: none;
+}
+
+#printDoc5 .next-bottom-right {
+    position: fixed;
+    right: 28px;
+    bottom: 24px;
+    z-index: 120;
+}
+
+/* ===== 影印頁 ===== */
+.copy-finish-page {
+    position: relative;
+}
+
+.copy-finish-box {
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 2em;
+    line-height: 1.8;
+    color: #444;
+}
+
+.copy-confirm-btn {
+    position: fixed;
+    right: 28px;
+    bottom: 24px;
+    z-index: 120;
+}
+
+@media (max-width: 1024px) {
+    .ibon-main {
+        flex-direction: column;
+    }
+
+    .print-menu-wrap,
+    .paper-layout-wrap,
+    .confirm-table-wrap,
+    .final-print-board,
+    .setting-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ibon-right {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ad-footer,
+    .ad-login {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .ibon-grid,
+    .menu,
+    .print-menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tool-pill {
+        min-width: auto;
+        font-size: 13px;
+        padding: 0 10px;
+    }
+
+    .ibon-right {
+        grid-template-columns: 1fr;
+    }
+
+    .ad-footer,
+    .ad-login {
+        grid-column: span 1;
+    }
+
+    .nav {
+        flex-wrap: wrap;
+    }
+
+    .machine-keypad {
+        gap: 10px;
+        max-width: 92%;
+    }
+
+    .phone-panel {
+        max-width: 92%;
+    }
+
+    .phone-display {
+        font-size: 1.6em;
+        letter-spacing: 4px;
+    }
+
+    .service-card-row,
+    .entry-main-actions {
+        flex-direction: column;
+    }
+
+    .option-box-grid.three,
+    .option-box-grid.two {
+        grid-template-columns: 1fr;
+    }
+
+    .flow-head-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 首頁 ================= -->
+<div id="home" class="page active">
+    <div class="ibon-topbar">
+        <div class="top-left-tools">
+            <div class="tool-pill">
+                <span class="tool-icon">123</span>
+                <span>代碼輸入</span>
+            </div>
+            <div class="tool-pill">
+                <span class="tool-icon">Q</span>
+                <span>關鍵字查詢</span>
+            </div>
+        </div>
+
+        <div class="top-right-tools">
+            <div class="tool-pill">
+                <span class="tool-icon">☎</span>
+                <span>客服專線</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="ibon-main">
+        <div class="ibon-left">
+            <div class="ibon-grid">
+
+                <div class="ibon-card theme-blue">
+                    <div class="card-header">
+                        <div class="card-title">儲值/繳費</div>
+                        <div class="card-icon">$</div>
+                    </div>
+                    <div class="card-body">
+                        線上遊戲、數位商品、電信、停車費、罰單、ETC、信用卡、保險、慈善捐款等
+                    </div>
+                    <div class="card-footer two-btn">
+                        <button>線上遊戲</button>
+                        <button>停車費</button>
+                    </div>
+                </div>
+
+                <div class="ibon-card theme-red">
+                    <div class="card-header">
+                        <div class="card-title">好康/紅利</div>
+                        <div class="card-icon">🎁</div>
+                    </div>
+                    <div class="card-body">
+                        銀行、證券保險、加油站、網路會員、第三方支付、OPENPOINT、HAPPY GO、電信
+                    </div>
+                    <div class="card-footer two-btn">
+                        <button>銀行</button>
+                        <button>好康活動</button>
+                    </div>
+                </div>
+
+                <div class="ibon-card theme-pink" onclick="go('ticket')">
+                    <div class="card-header">
+                        <div class="card-title">票券中心</div>
+                        <div class="card-icon">🎫</div>
+                    </div>
+                    <div class="card-body">
+                        交通票、售票系統、展演活動票、電影票、主題樂園、餐券、泡湯、休閒農場、訂房
+                    </div>
+                    <div class="card-footer two-btn">
+                        <button onclick="event.stopPropagation(); go('thsr1')">台灣高鐵 THSR</button>
+                        <button onclick="event.stopPropagation();">臺鐵 TRA</button>
+                    </div>
+                </div>
+
+                <div class="ibon-card theme-blue2">
+                    <div class="card-header">
+                        <div class="card-title">購物/寄貨</div>
+                        <div class="card-icon">🛒</div>
+                    </div>
+                    <div class="card-body">
+                        交貨便、黑貓宅急便、ibon mart 線上購物、門市預購、預購地拉查詢、海淘購物
+                    </div>
+                    <div class="card-footer two-btn">
+                        <button>交貨便</button>
+                        <button>門市預購</button>
+                    </div>
+                </div>
+
+                <div class="ibon-card theme-green" onclick="go('print')">
+                    <div class="card-header">
+                        <div class="card-title">列印/掃描</div>
+                        <div class="card-icon">🖨</div>
+                    </div>
+                    <div class="card-body">
+                        4x6 相片列印、文件/圖片/海報列印、雲端列印、授權圖像、掃描、影印
+                    </div>
+                    <div class="card-footer one-btn">
+                        <button onclick="event.stopPropagation(); go('print')">前往列印服務</button>
+                    </div>
+                </div>
+
+                <div class="ibon-card theme-orange" onclick="go('life')">
+                    <div class="card-header">
+                        <div class="card-title">生活服務</div>
+                        <div class="card-icon">📍</div>
+                    </div>
+                    <div class="card-body">
+                        電子發票、icash/悠遊卡/一卡通查詢、計程車叫車、找工作、生活情報
+                    </div>
+                    <div class="card-footer one-btn">
+                        <button onclick="event.stopPropagation(); go('life')">進入生活服務</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="ibon-right">
+            <div class="ad-login">ibon APP 登入</div>
+            <div class="ad-box ad1">水電瓦斯電信費</div>
+            <div class="ad-box ad2">OPENPOINT<br>超值優惠 立即換</div>
+            <div class="ad-box ad3">門號 / 行動服務</div>
+            <div class="ad-box ad4">預購中</div>
+            <div class="ad-footer">7-ELEVEN</div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 列印/掃描首頁 ================= -->
+<div id="print" class="page">
+    <div class="print-green-top">
+        <div>列印/掃描</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="print-shell">
+        <div class="print-menu-wrap">
+            <div class="print-menu-grid">
+                <button class="print-menu-tile" onclick="go('printDoc1')">ibon文件下載列印</button>
+                <button class="print-menu-tile">插入儲存裝置列印</button>
+                <button class="print-menu-tile">企業雲端硬碟</button>
+                <button class="print-menu-tile">套版列印授權圖像</button>
+                <button class="print-menu-tile">海報分割列印</button>
+                <button class="print-menu-tile">簡訊代碼取件列印</button>
+                <button class="print-menu-tile">文件掃描</button>
+                <button class="print-menu-tile" onclick="go('copy1')">影印</button>
+            </div>
+
+            <div class="print-ad-panel">
+                <div class="fake-poster">
+                    <div class="poster-title">下載 ibon APP</div>
+                    <div class="poster-sub">列印更便利</div>
+                    <div class="poster-phone">📱</div>
+                    <div class="poster-bottom">雲端列印 / 掃描 / 文件下載</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="print-bottom-line"></div>
+    </div>
+</div>
+
+<!-- ================= ibon文件列印：入口 ================= -->
+<div id="printDoc1" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印圖片/文件</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content entry-clean">
+        <div class="entry-center-wrap">
+            <div class="entry-title">請選擇取件方式</div>
+
+            <div class="entry-main-actions">
+                <button class="flow-big-light entry-btn" onclick="showCodeInput()">自行輸入代碼</button>
+                <button class="flow-big-green entry-btn" onclick="go('printDoc2')">掃描</button>
+            </div>
+
+            <div class="entry-hint">
+                請選擇以「代碼輸入」或「掃描條碼」方式取件
+            </div>
+        </div>
+
+        <div id="manualCodeWrap" class="manual-code-wrap hidden">
+            <div class="manual-code-box">
+                <div class="manual-code-title">請輸入取件代碼</div>
+                <div id="docCodeDisplay" class="manual-code-display">________</div>
+                <input id="docCode" type="hidden">
+
+                <div class="manual-code-keypad">
+                    <button onclick="pressDocCode('1')">1</button>
+                    <button onclick="pressDocCode('2')">2</button>
+                    <button onclick="pressDocCode('3')">3</button>
+                    <button onclick="pressDocCode('4')">4</button>
+                    <button onclick="pressDocCode('5')">5</button>
+                    <button onclick="pressDocCode('6')">6</button>
+                    <button onclick="pressDocCode('7')">7</button>
+                    <button onclick="pressDocCode('8')">8</button>
+                    <button onclick="pressDocCode('9')">9</button>
+                    <button onclick="clearDocCode()">清除</button>
+                    <button onclick="pressDocCode('0')">0</button>
+                    <button onclick="backDocCode()">←</button>
+                </div>
+
+                <div class="flow-btn-row" style="margin-top:16px;">
+                    <button class="flow-arrow-btn left" onclick="hideCodeInput()">返回</button>
+                    <button class="flow-arrow-btn right" onclick="goDocByCode()">下一步</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="entry-bottom-nav">
+            <button class="flow-arrow-btn left" onclick="go('print')">返回</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 掃描示意 ================= -->
+<div id="printDoc2" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印圖片/文件</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <div class="flow-head-row">
+            <h1>請掃描手機條碼</h1>
+            <div class="progress-mini"><span style="width:18%"></span></div>
+        </div>
+
+        <div class="scan-demo-machine realistic-scan">
+            <div class="scan-machine-text">請將手機條碼放於掃描區</div>
+            <div class="scan-red-circle"></div>
+        </div>
+
+        <div class="flow-btn-row bottom-fixed">
+            <button class="flow-arrow-btn left" onclick="go('printDoc1')">返回</button>
+            <button class="flow-arrow-btn right" onclick="startScanFlow()">下一步</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 掃描中 ================= -->
+<div id="printDoc3" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印圖片/文件</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <h1 class="scan-wait-title">影像掃描中，請稍候！</h1>
+        <div class="scan-zone-wrap">
+            <div class="scan-zone-card">
+                <div class="scan-line"></div>
+                <div class="scan-zone-text">SENSOR ZONE</div>
+            </div>
+        </div>
+        <div class="flow-btn-row center-only">
+            <button class="flow-arrow-btn left" onclick="go('print')">放棄本服務</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 服務項目 ================= -->
+<div id="printDoc4" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印圖片/文件</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <div class="flow-head-row">
+            <h1>選擇服務項目</h1>
+            <div class="progress-mini"><span style="width:35%"></span></div>
+        </div>
+
+        <div class="service-card-row">
+            <button class="service-card selected" onclick="chooseDocService(this, '列印')">列印</button>
+            <button class="service-card" onclick="chooseDocService(this, '儲存')">儲存</button>
+            <button class="service-card" onclick="chooseDocService(this, '海報分割列印')">海報分割列印</button>
+        </div>
+
+        <div class="print-bottom-line"></div>
+
+        <div class="flow-btn-row bottom-fixed">
+            <button class="flow-arrow-btn left" onclick="go('printDoc1')">返回</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 紙張尺寸與排版 ================= -->
+<div id="printDoc5" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印圖片/文件</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <div class="flow-head-row">
+            <h1>紙張尺寸及排版方式</h1>
+            <div class="progress-mini"><span style="width:55%"></span></div>
+        </div>
+
+        <div class="paper-layout-wrap">
+            <div class="paper-preview-panel">
+                <div class="preview-title">第1頁，共1頁</div>
+                <div class="preview-paper">
+                    <div class="penguin-demo">🖼️<br>預覽圖</div>
+                </div>
+            </div>
+
+            <div class="paper-setting-panel">
+                <div class="option-group">
+                    <div class="option-label">紙張尺寸</div>
+                    <div class="option-box-grid three">
+                        <button class="option-btn selected" onclick="setPaperSize(this, 'A4')">A4</button>
+                        <button class="option-btn" onclick="setPaperSize(this, 'A3')">A3</button>
+                        <button class="option-btn" onclick="setPaperSize(this, '4×6相片明信片')">
+                            4×6 相片明信片<br><small>(10 × 14.8 cm)</small>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <div class="option-label">整頁圖片排版方式</div>
+                    <div class="option-box-grid three">
+                        <button class="option-btn selected" onclick="setLayout(this, '符合紙張')">符合紙張</button>
+                        <button class="option-btn" onclick="setLayout(this, '2吋')">2吋</button>
+                        <button class="option-btn" onclick="setLayout(this, '3.5x5吋')">3.5x5吋</button>
+                        <button class="option-btn" onclick="setLayout(this, '4x6吋')">4x6吋</button>
+                        <button class="option-btn" onclick="setLayout(this, '5x7吋')">5x7吋</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="print-bottom-line"></div>
+
+        <button class="flow-arrow-btn right next-bottom-right" onclick="go('printDoc6')">
+            下一步
+        </button>
+    </div>
+</div>
+
+<!-- ================= 列印設定 ================= -->
+<div id="printDoc6" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印圖片/文件</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <div class="flow-head-row">
+            <h1>列印設定</h1>
+            <div class="progress-mini"><span style="width:72%"></span></div>
+        </div>
+
+        <div class="setting-grid">
+            <div class="setting-box">
+                <div class="setting-label">設定列印份數</div>
+                <div class="copies-box">
+                    <button class="circle-btn" onclick="changeCopies(-1)">－</button>
+                    <span id="copiesText">1</span>
+                    <button class="circle-btn" onclick="changeCopies(1)">＋</button>
+                </div>
+            </div>
+
+            <div class="setting-box">
+                <div class="setting-label">色彩模式</div>
+                <div class="option-box-grid two">
+                    <button class="option-btn selected" onclick="setColorMode(this, '黑白')">黑白</button>
+                    <button class="option-btn" onclick="setColorMode(this, '彩色')">彩色</button>
+                </div>
+            </div>
+
+            <div class="setting-box">
+                <div class="setting-label">列印方式</div>
+                <div class="option-box-grid two">
+                    <button class="option-btn selected" onclick="setPrintSide(this, '單面列印')">單面列印</button>
+                    <button class="option-btn" onclick="setPrintSide(this, '雙面列印')">雙面列印</button>
+                </div>
+            </div>
+
+            <div class="setting-box">
+                <div class="setting-label">紙張種類</div>
+                <div class="option-box-grid two">
+                    <button class="option-btn selected" onclick="setPaperType(this, '一般用紙')">一般用紙</button>
+                    <button class="option-btn" onclick="setPaperType(this, '特殊用紙')">特殊用紙</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="print-bottom-line"></div>
+
+        <div class="flow-btn-row bottom-fixed three-btns">
+            <button class="flow-arrow-btn left" onclick="go('printDoc5')">返回</button>
+            <button class="mid-action-btn">列印預覽</button>
+            <button class="flow-arrow-btn right" onclick="refreshDocSummary(); go('printDoc7')">直接列印</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 確認明細 ================= -->
+<div id="printDoc7" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印圖片/文件</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <div class="flow-head-row">
+            <h1>確認明細</h1>
+            <div class="progress-mini"><span style="width:92%"></span></div>
+        </div>
+
+        <div class="confirm-table-wrap">
+            <table class="confirm-table">
+                <tr><th>紙張尺寸</th><td id="confirmPaperSize">A4</td></tr>
+                <tr><th>排版方式</th><td id="confirmLayout">符合紙張</td></tr>
+                <tr><th>列印色彩</th><td id="confirmColorMode">黑白</td></tr>
+                <tr><th>列印紙張種類</th><td id="confirmPaperType">一般用紙</td></tr>
+                <tr><th>列印方式</th><td id="confirmPrintSide">單面列印</td></tr>
+                <tr><th>列印檔案數量</th><td>1個</td></tr>
+            </table>
+
+            <div class="price-summary">
+                <div>列印份數：<span id="summaryCopies">1</span>份</div>
+                <div>列印總頁數：1頁</div>
+                <div>每頁價格：<span id="summaryUnitPrice">2</span>元</div>
+                <div class="total-price">總計：<span id="summaryTotal">2</span>元</div>
+            </div>
+        </div>
+
+        <div class="print-bottom-line"></div>
+
+        <div class="flow-btn-row bottom-fixed">
+            <button class="flow-arrow-btn left" onclick="go('printDoc6')">返回</button>
+            <button class="confirm-red-btn" onclick="openPrintNotice()">確認</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 提示視窗 ================= -->
+<div id="printNoticeMask" class="notice-mask hidden">
+    <div class="notice-dialog">
+        <div class="notice-title">提示訊息</div>
+        <div class="notice-text">
+            請通知門市服務人員開啟控制器「電源」鍵，開始列印檔案。<br>
+            若要取消列印，請按「取消」鍵。
+        </div>
+        <div class="notice-actions">
+            <button class="mid-action-btn" onclick="closePrintNotice()">取消</button>
+            <button class="flow-arrow-btn right" onclick="finishDocPrint()">已通知</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 文件列印完成頁 ================= -->
+<div id="printDoc9" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印/掃描</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <div class="flow-head-row">
+            <h1>列印繳費單，請稍候！</h1>
+            <div class="progress-mini"><span style="width:100%"></span></div>
+        </div>
+
+        <div class="final-print-board">
+            <div class="final-left-device">🖨️ ibon</div>
+            <div class="final-right-ad">
+                <div class="poster-title">下載 ibon APP</div>
+                <div class="poster-sub">列印更便利</div>
+            </div>
+        </div>
+
+        <div class="final-note">
+            1. 列印完畢，請從事務機取出文件。<br>
+            2. 自下方領取「繳費單」，至櫃檯繳費。
+        </div>
+
+        <div class="print-bottom-line"></div>
+
+        <div class="flow-btn-row center-only">
+            <button class="flow-arrow-btn right" onclick="go('home')">完成</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 影印完成頁 ================= -->
+<div id="copy1" class="page print-flow-page">
+    <div class="print-green-top">
+        <div>列印/掃描</div>
+        <div class="print-top-right">
+            <div class="print-call">客服專線<br><small>Call Center</small></div>
+            <button class="home-square" onclick="go('home')">⌂</button>
+        </div>
+    </div>
+
+    <div class="flow-content copy-finish-page">
+        <div class="flow-head-row">
+            <div></div>
+            <div class="progress-mini"><span style="width:100%"></span></div>
+        </div>
+
+        <div class="copy-finish-box">
+            <p>至複合機操作影印作業<br>作業完成，請至櫃檯繳費</p>
+        </div>
+
+        <div class="print-bottom-line"></div>
+
+        <button class="confirm-red-btn copy-confirm-btn" onclick="go('home')">確認</button>
+    </div>
+</div>
+
+<!-- ================= 生活服務 ================= -->
+<div id="life" class="page">
+    <div class="topbar">🌟 生活服務</div>
+    <div class="section">
+        <h2>生活服務</h2>
+
+        <div class="menu">
+            <button>電子發票</button>
+            <button>卡片查詢</button>
+            <button onclick="go('taxi1')">🚕 叫車服務</button>
+            <button>生活管家</button>
+            <button>找工作</button>
+            <button>生活情報</button>
+            <button>千禧血壓站</button>
+            <button>行動電源</button>
+            <button>健康資訊</button>
+            <button>TPASS月票</button>
+        </div>
+
+        <br>
+        <button onclick="go('home')">返回首頁</button>
+    </div>
+</div>
+
+<!-- ===== 車隊選擇 ===== -->
+<div id="taxi1" class="page">
+    <div class="topbar">🚕 叫車服務</div>
+    <div class="section">
+        <h2>選擇車隊</h2>
+        <button onclick="chooseFleet(this,'55688')">55688</button>
+        <button onclick="chooseFleet(this,'yoxi')">yoxi</button>
+        <button onclick="chooseFleet(this,'your taxi')">your taxi</button>
+        <button onclick="chooseFleet(this,'大都會')">大都會</button>
+        <button onclick="chooseFleet(this,'機場接送')">機場接送</button>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('life')">回上一頁</button>
+        <button onclick="go('taxi2')">下一步</button>
+    </div>
+</div>
+
+<!-- ===== 服務須知 ===== -->
+<div id="taxi2" class="page">
+    <div class="topbar">📜 服務須知</div>
+    <div class="section">
+        <h2>服務須知</h2>
+        <div class="info-box">
+            <p>請確認相關規範：</p>
+            <p>1. 送出叫車後將由合作車隊進行派遣。</p>
+            <p>2. 車資、付款方式與實際乘車內容依車隊規則為準。</p>
+            <p>3. 若遇尖峰時段，等待時間可能增加。</p>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('life')">不同意，結束</button>
+        <button onclick="go('taxi3')">同意，下一步</button>
+    </div>
+</div>
+
+<!-- ===== 手機 ===== -->
+<div id="taxi3" class="page">
+    <div class="topbar">📱 輸入手機</div>
+    <div class="section">
+        <h2>請輸入手機號碼</h2>
+        <div class="phone-tip">請輸入 10 碼手機號碼</div>
+
+        <div class="phone-panel">
+            <div class="phone-label">手機號碼</div>
+            <div id="phoneDisplay" class="phone-display">__________</div>
+            <input id="phone" type="hidden" readonly>
+        </div>
+
+        <div class="machine-keypad">
+            <button class="num-btn" onclick="press(1)">1</button>
+            <button class="num-btn" onclick="press(2)">2</button>
+            <button class="num-btn" onclick="press(3)">3</button>
+
+            <button class="num-btn" onclick="press(4)">4</button>
+            <button class="num-btn" onclick="press(5)">5</button>
+            <button class="num-btn" onclick="press(6)">6</button>
+
+            <button class="num-btn" onclick="press(7)">7</button>
+            <button class="num-btn" onclick="press(8)">8</button>
+            <button class="num-btn" onclick="press(9)">9</button>
+
+            <button class="func-btn clear-btn" onclick="clearPhone()">清除</button>
+            <button class="num-btn zero-btn" onclick="press(0)">0</button>
+            <button class="func-btn back-btn" onclick="backspacePhone()">←</button>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('taxi2')">回上一頁</button>
+        <button onclick="go('taxi4')">下一步</button>
+    </div>
+</div>
+
+<!-- ===== 特殊需求 ===== -->
+<div id="taxi4" class="page">
+    <div class="topbar">📋 特殊需求</div>
+    <div class="section">
+        <h2>選擇特殊需求</h2>
+
+        <div class="box" id="payBox">
+            <h3>付款方式（單選）</h3>
+            <button onclick="selectPay(this, '現金')">現金</button>
+            <button onclick="selectPay(this, '刷卡付費')">刷卡付費</button>
+            <button onclick="selectPay(this, '企業簽單')">企業簽單</button>
+            <button onclick="selectPay(this, '悠遊卡')">悠遊卡</button>
+            <button onclick="selectPay(this, '敬老愛心卡')">敬老愛心卡</button>
+        </div>
+
+        <div class="box">
+            <h3>特殊需求（可複選）</h3>
+            <button onclick="toggleNeed(this, '大件行李')">大件行李</button>
+            <button onclick="toggleNeed(this, '寵物友善')">寵物友善</button>
+            <button onclick="toggleNeed(this, '收納輪椅')">收納輪椅</button>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('taxi3')">回上一頁</button>
+        <button onclick="dispatch()">下一步</button>
+    </div>
+</div>
+
+<!-- ===== 派車 ===== -->
+<div id="taxi5" class="page">
+    <div class="topbar">🚖 派遣結果</div>
+    <div class="section">
+        <h2>派遣成功</h2>
+        <div class="info-box">
+            <p id="result"></p>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('life')">取消叫車</button>
+        <button onclick="alert('列印單據中...')">列印單據</button>
+    </div>
+</div>
+
+<!-- ================= 票券 ================= -->
+<div id="ticket" class="page">
+    <div class="topbar">🎫 票券中心</div>
+    <div class="section">
+        <h1>票券中心</h1>
+
+        <button class="menu-btn" onclick="go('thsr1')">🚄 台灣高鐵</button>
+        <button class="menu-btn">🚆 台鐵</button>
+        <button class="menu-btn">🎬 電影票</button>
+        <button class="menu-btn">🎡 遊樂園</button>
+        <button class="menu-btn">🎤 演唱會 / 展覽</button>
+        <button class="menu-btn">🚌 客運</button>
+
+        <button onclick="go('home')">返回首頁</button>
+    </div>
+</div>
+
+<!-- ================= 高鐵 Step1 ================= -->
+<div id="thsr1" class="page">
+    <div class="topbar">🚄 台灣高鐵</div>
+    <div class="section">
+        <h2>選擇起訖站</h2>
+
+        <select id="from">
+            <option value="">選擇起站</option>
+            <option>南港</option><option>台北</option><option>板橋</option>
+            <option>桃園</option><option>新竹</option><option>苗栗</option>
+            <option>台中</option><option>彰化</option><option>雲林</option>
+            <option>嘉義</option><option>台南</option><option>左營</option>
+        </select>
+
+        <select id="to">
+            <option value="">選擇迄站</option>
+            <option>南港</option><option>台北</option><option>板橋</option>
+            <option>桃園</option><option>新竹</option><option>苗栗</option>
+            <option>台中</option><option>彰化</option><option>雲林</option>
+            <option>嘉義</option><option>台南</option><option>左營</option>
+        </select>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('ticket')">⬅ 上一步</button>
+        <button onclick="checkStation()">➡ 下一步</button>
+    </div>
+</div>
+
+<!-- ================= 日期 ================= -->
+<div id="thsr2" class="page">
+    <div class="topbar">📅 選擇日期</div>
+    <div class="section">
+        <h2>選擇日期</h2>
+        <input type="date" id="date">
+    </div>
+
+    <div class="nav">
+        <button onclick="go('thsr1')">⬅ 上一步</button>
+        <button onclick="checkDate()">➡ 下一步</button>
+    </div>
+</div>
+
+<!-- ================= 時間 ================= -->
+<div id="thsr3" class="page">
+    <div class="topbar">⏰ 選擇時間</div>
+    <div class="section">
+        <h2>選擇時間</h2>
+        <div id="timeContainer"></div>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('thsr2')">⬅ 上一步</button>
+    </div>
+</div>
+
+<!-- ================= 車次 ================= -->
+<div id="thsr4" class="page">
+    <div class="topbar">🚄 選擇車次</div>
+    <div class="section">
+        <h2>選擇車次</h2>
+
+        <button onclick="chooseTrain('車次101')">🚄 車次101</button>
+        <button onclick="chooseTrain('車次203')">🚄 車次203</button>
+        <button onclick="chooseTrain('車次305')">🚄 車次305</button>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('thsr3')">⬅ 上一步</button>
+    </div>
+</div>
+
+<!-- ================= 訂位資訊 ================= -->
+<div id="thsr5" class="page">
+    <div class="topbar">🧾 訂位資訊</div>
+    <div class="section">
+        <h2>訂位資訊</h2>
+        <div class="info-box">
+            <p id="info"></p>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('thsr4')">⬅ 上一步</button>
+        <button onclick="go('thsr6')">➡ 下一步</button>
+    </div>
+</div>
+
+<!-- ================= 確認 ================= -->
+<div id="thsr6" class="page">
+    <div class="topbar">✅ 確認明細</div>
+    <div class="section">
+        <h2>確認明細</h2>
+        <div class="info-box">
+            <p id="confirm"></p>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button onclick="go('thsr5')">⬅ 上一步</button>
+        <button onclick="finish()">➡ 確認</button>
+    </div>
+</div>
+
+<!-- ================= 完成 ================= -->
+<div id="thsr7" class="page">
+    <div class="topbar">🎉 完成</div>
+    <div class="section">
+        <h2>訂票完成</h2>
+        <div class="info-box">
+            <p>您的訂票流程已完成。</p>
+        </div>
+        <button onclick="go('home')">回首頁</button>
+    </div>
+</div>
+
+<script>
+let fleet = "";
+let selectedPay = "";
+let selectedNeeds = [];
+let selectedTime = "";
+let selectedTrain = "";
+
+let docPrintState = {
+    service: "列印",
+    paperSize: "A4",
+    layout: "符合紙張",
+    copies: 1,
+    colorMode: "黑白",
+    printSide: "單面列印",
+    paperType: "一般用紙"
+};
+
+function go(pageId) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+    const target = document.getElementById(pageId);
+    if (target) target.classList.add("active");
+}
+
+/* ===== 電話顯示 ===== */
+function updatePhoneDisplay() {
+    const phone = document.getElementById("phone").value;
+    const display = document.getElementById("phoneDisplay");
+    if (display) {
+        display.textContent = phone ? phone : "__________";
+    }
+}
+
+/* ===== 叫車 ===== */
+function chooseFleet(el, f) {
+    fleet = f;
+    document.querySelectorAll("#taxi1 .section button").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+    el.classList.add("selected");
+}
+
+function press(n) {
+    const phone = document.getElementById("phone");
+    if (phone.value.length < 10) {
+        phone.value += n;
+        updatePhoneDisplay();
+    }
+}
+
+function clearPhone() {
+    document.getElementById("phone").value = "";
+    updatePhoneDisplay();
+}
+
+function backspacePhone() {
+    const phone = document.getElementById("phone");
+    phone.value = phone.value.slice(0, -1);
+    updatePhoneDisplay();
+}
+
+function selectPay(el, payType) {
+    selectedPay = payType;
+    document.querySelectorAll("#payBox button").forEach(btn => {
+        btn.classList.remove("pay-selected");
+    });
+    el.classList.add("pay-selected");
+}
+
+function toggleNeed(el, need) {
+    el.classList.toggle("selected");
+
+    if (selectedNeeds.includes(need)) {
+        selectedNeeds = selectedNeeds.filter(item => item !== need);
+    } else {
+        selectedNeeds.push(need);
+    }
+}
+
+function dispatch() {
+    const phone = document.getElementById("phone").value;
+
+    if (!fleet) {
+        alert("請先選擇車隊！");
+        go("taxi1");
+        return;
+    }
+
+    if (phone.length < 10) {
+        alert("請輸入完整手機號碼！");
+        go("taxi3");
+        return;
+    }
+
+    if (!selectedPay) {
+        alert("請選擇付款方式！");
+        return;
+    }
+
+    const car = "ABC-" + Math.floor(100 + Math.random() * 900);
+    const needsText = selectedNeeds.length ? selectedNeeds.join("、") : "無";
+
+    document.getElementById("result").innerHTML = `
+        車隊：${fleet}<br>
+        車號：${car}<br>
+        司機：王小明<br>
+        手機：${phone}<br>
+        付款：${selectedPay}<br>
+        特殊需求：${needsText}<br>
+        約 3 分鐘抵達
+    `;
+
+    go("taxi5");
+}
+
+/* ===== 高鐵 ===== */
+function checkStation() {
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+
+    if (!from || !to) {
+        alert("請選擇完整站點！");
+        return;
+    }
+
+    if (from === to) {
+        alert("起站與迄站不能相同！");
+        return;
+    }
+
+    go("thsr2");
+}
+
+function checkDate() {
+    const d = document.getElementById("date").value;
+    if (!d) {
+        alert("請選日期！");
+        return;
+    }
+    generateTimes();
+    go("thsr3");
+}
+
+function generateTimes() {
+    const container = document.getElementById("timeContainer");
+    container.innerHTML = "";
+
+    function createGroup(title, start, end) {
+        const div = document.createElement("div");
+        div.className = "time-group";
+        div.innerHTML = `<h3>${title}</h3>`;
+
+        for (let h = start; h <= end; h++) {
+            for (let m = 0; m < 60; m += 30) {
+                const time =
+                    (h < 10 ? "0" + h : h) + ":" + (m === 0 ? "00" : "30");
+
+                const btn = document.createElement("button");
+                btn.innerText = time;
+                btn.onclick = () => chooseTime(time);
+                div.appendChild(btn);
+            }
+        }
+        container.appendChild(div);
+    }
+
+    createGroup("上午", 6, 11);
+    createGroup("下午", 12, 17);
+    createGroup("晚上", 18, 23);
+}
+
+function chooseTime(t) {
+    selectedTime = t;
+    go("thsr4");
+}
+
+function chooseTrain(t) {
+    selectedTrain = t;
+
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+    const date = document.getElementById("date").value;
+
+    const text = `${from} → ${to}<br>${date}<br>${selectedTime}<br>${t}`;
+    document.getElementById("info").innerHTML = text;
+    document.getElementById("confirm").innerHTML = text;
+
+    go("thsr5");
+}
+
+function finish() {
+    if (!selectedTime || !selectedTrain) {
+        alert("請完成車次選擇！");
+        return;
+    }
+    go("thsr7");
+}
+
+/* ================= ibon文件列印流程 ================= */
+function showCodeInput() {
+    document.getElementById("manualCodeWrap").classList.remove("hidden");
+}
+
+function hideCodeInput() {
+    document.getElementById("manualCodeWrap").classList.add("hidden");
+}
+
+function updateDocCodeDisplay() {
+    const input = document.getElementById("docCode");
+    const display = document.getElementById("docCodeDisplay");
+    if (!input || !display) return;
+    const v = input.value;
+    display.textContent = v ? v : "________";
+}
+
+function pressDocCode(n) {
+    const el = document.getElementById("docCode");
+    if (el.value.length < 8) {
+        el.value += n;
+        updateDocCodeDisplay();
+    }
+}
+
+function clearDocCode() {
+    document.getElementById("docCode").value = "";
+    updateDocCodeDisplay();
+}
+
+function backDocCode() {
+    const el = document.getElementById("docCode");
+    el.value = el.value.slice(0, -1);
+    updateDocCodeDisplay();
+}
+
+function goDocByCode() {
+    const code = document.getElementById("docCode").value;
+    if (code.length < 4) {
+        alert("請先輸入取件代碼");
+        return;
+    }
+    go("printDoc4");
+}
+
+function startScanFlow() {
+    go("printDoc3");
+    setTimeout(() => {
+        go("printDoc4");
+    }, 1800);
+}
+
+function chooseDocService(el, value) {
+    document.querySelectorAll("#printDoc4 .service-card").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+    el.classList.add("selected");
+    docPrintState.service = value;
+
+    if (value === "列印") {
+        go("printDoc5");
+    }
+}
+
+function setPaperSize(el, value) {
+    document.querySelectorAll("#printDoc5 .option-group:nth-child(1) .option-btn").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+    el.classList.add("selected");
+    docPrintState.paperSize = value;
+}
+
+function setLayout(el, value) {
+    document.querySelectorAll("#printDoc5 .option-group:nth-child(2) .option-btn").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+    el.classList.add("selected");
+    docPrintState.layout = value;
+}
+
+function changeCopies(delta) {
+    docPrintState.copies += delta;
+    if (docPrintState.copies < 1) docPrintState.copies = 1;
+    if (docPrintState.copies > 99) docPrintState.copies = 99;
+    document.getElementById("copiesText").textContent = docPrintState.copies;
+}
+
+function setColorMode(el, value) {
+    document.querySelectorAll("#printDoc6 .setting-box:nth-child(2) .option-btn").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+    el.classList.add("selected");
+    docPrintState.colorMode = value;
+}
+
+function setPrintSide(el, value) {
+    document.querySelectorAll("#printDoc6 .setting-box:nth-child(3) .option-btn").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+    el.classList.add("selected");
+    docPrintState.printSide = value;
+}
+
+function setPaperType(el, value) {
+    document.querySelectorAll("#printDoc6 .setting-box:nth-child(4) .option-btn").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+    el.classList.add("selected");
+    docPrintState.paperType = value;
+}
+
+function refreshDocSummary() {
+    const unitPrice = docPrintState.colorMode === "彩色" ? 10 : 2;
+    const total = unitPrice * docPrintState.copies;
+
+    document.getElementById("confirmPaperSize").textContent = docPrintState.paperSize;
+    document.getElementById("confirmLayout").textContent = docPrintState.layout;
+    document.getElementById("confirmColorMode").textContent = docPrintState.colorMode;
+    document.getElementById("confirmPaperType").textContent = docPrintState.paperType;
+    document.getElementById("confirmPrintSide").textContent = docPrintState.printSide;
+    document.getElementById("summaryCopies").textContent = docPrintState.copies;
+    document.getElementById("summaryUnitPrice").textContent = unitPrice;
+    document.getElementById("summaryTotal").textContent = total;
+}
+
+function openPrintNotice() {
+    refreshDocSummary();
+    document.getElementById("printNoticeMask").classList.remove("hidden");
+}
+
+function closePrintNotice() {
+    document.getElementById("printNoticeMask").classList.add("hidden");
+}
+
+function finishDocPrint() {
+    closePrintNotice();
+    go("printDoc9");
+}
+
+/* 初始化 */
+updatePhoneDisplay();
+updateDocCodeDisplay();
+</script>
+</body>
+</html>
